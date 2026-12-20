@@ -62,7 +62,7 @@ static void MX_TIM3_Init(void);
 
 #define TIM3_TICK_HZ 1000000U
 
-#define PFM_DUTY 80U
+#define PFM_DUTY 25U //en 80 falla en 8000 y no es proporcional velocidad con frecuencia
 
 uint32_t test_freqs[] = {
 		1000U,
@@ -79,7 +79,7 @@ void PFM_SetFrequency(uint32_t freq_hz){
 	uint32_t pulse_counts; //cuantas cuentas en high
 
 	period_counts = TIM3_TICK_HZ / freq_hz;
-	pulse_counts = (period_counts * PFM_DUTY) / 100;
+	pulse_counts = (period_counts * PFM_DUTY) / 100U;
 
 	HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
 
@@ -90,11 +90,7 @@ void PFM_SetFrequency(uint32_t freq_hz){
 	__HAL_TIM_SET_COUNTER (&htim3, 0U); //reinicio el prox periodo en 0
 
 	HAL_TIM_GenerateEvent(&htim3, TIM_EVENTSOURCE_UPDATE);
-	/*
-	 * geneora un update event para obligar al timer a reinicar
-	 * y no esperar a un nuevo evento de actualizacion
-	 * para hacerlo efectivo.
-	 */
+
 	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
 }
 
@@ -142,6 +138,7 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  PFM_SetFrequency(15000U);
 
   while (1){
 
@@ -151,6 +148,8 @@ int main(void)
 		GPIOA->BSRR = (1U << (5 + 16));
 		HAL_Delay(1000);
 */
+
+/*
 	  static uint8_t index = 0U;
 	  static uint8_t last_button = 0U;
 
@@ -164,13 +163,13 @@ int main(void)
 	  }
 	  last_button = button;
 	  HAL_Delay(20);
-
+*/
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   /* USER CODE END 3 */
+  }
 }
-
 /**
   * @brief System Clock Configuration
   * @retval None
@@ -316,8 +315,7 @@ static void MX_GPIO_Init(void)
   * @brief  This function is executed in case of error occurrence.
   * @retval None
   */
-void Error_Handler(void)
-{
+void Error_Handler(void) {
   /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
@@ -326,6 +324,8 @@ void Error_Handler(void)
   }
   /* USER CODE END Error_Handler_Debug */
 }
+
+
 #ifdef USE_FULL_ASSERT
 /**
   * @brief  Reports the name of the source file and the source line number
